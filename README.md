@@ -2,6 +2,8 @@
 
 Pokémon Showdown battles played one message at a time, in the style of GamePigeon.
 
+**Play it here: https://r0ban.github.io/showdown-m/**
+
 Showdown Messages runs Gen 9 Random Battles on the real Pokémon Showdown battle engine. You take your turn, copy the battle message, and paste it into any chat app (iMessage, WhatsApp, Discord…). Your friend pastes it into the app, watches what happened, takes their turn and sends one back.
 
 It's a single HTML file with no build step and no server.
