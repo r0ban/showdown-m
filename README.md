@@ -14,7 +14,7 @@ It's a single HTML file with no build step and no server.
 - **Pass & play.** Two players on one device, with a cover screen between turns.
 - **Practice vs CPU.** A simple computer opponent to play against.
 
-Each player gets one random 6-Pokémon team with Showdown's Random Battle sets. Teams can't be rerolled, but you can pick your lead.
+Each player gets one random 6-Pokémon team with Showdown's Random Battle sets. Teams can't be rerolled, and the first Pokémon on each team leads automatically, so the game goes straight into the battle.
 
 ## Run it
 

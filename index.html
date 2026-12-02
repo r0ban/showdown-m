@@ -391,16 +391,6 @@ function openSetup(){const s=document.createElement('div');s.className='sheet';c
  s.querySelectorAll('.mode').forEach(b=>b.onclick=async()=>{const m=b.dataset.m;let n1=s.querySelector('#n1').value.trim()||'You';let n2=s.querySelector('#n2').value.trim()||(m==='cpu'?'CPU':'Friend');if(n1===n2)n2+=' 2';
   myName=n1;ls.set('pcName',n1);await needSim();s.remove();openGame(newGame(m,{p1:n1,p2:n2},size));});}
 
-// ================= TEAM PREVIEW =================
-function teamPick(g,side){return new Promise(res=>{let team=genTeam(g.size);const s=document.createElement('div');s.className='sheet';
- const draw=()=>{s.innerHTML=`<div class="top"><span style="width:44px"></span><h1>${esc(g.n[side])}'s team</h1><span style="width:44px"></span></div>
-  <div class="pad"><p class="lead" style="margin-bottom:10px">Your 6 random Pokémon with Showdown's Random Battle sets. Tap one to make it your lead.</p>
-  <div class="tlist">${team.map((p,i)=>{const sp=S.Dex.species.get(p.species);return `<button class="tm ${i===0?'lead':''}" data-i="${i}">${token(p.species)}<span class="tx"><b>${esc(p.species)}${i===0?' <em>Lead</em>':''}</b><span>${sp.types.map(tp).join('')} <small>Lv ${p.level} · Tera ${esc(p.teraType||'')}</small></span><small>${esc(p.ability)} · ${esc(p.item||'No item')}</small><small>${p.moves.map(m=>esc(S.Dex.moves.get(m).name)).join(' · ')}</small></span></button>`}).join('')}</div></div>
-  <div class="foot one"><button class="primary" id="go">Lock in team</button></div>`;
-  s.querySelectorAll('.tm').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;team.unshift(team.splice(i,1)[0]);draw();});
-  s.querySelector('#go').onclick=()=>{s.remove();res(S.Teams.pack(team));};};
- draw();app.appendChild(s);});}
-
 // ================= BATTLE VIEW =================
 let B=null;
 function battleShell(g,me){document.querySelectorAll('.sheet').forEach(x=>x.remove());const s=document.createElement('div');s.className='sheet';
@@ -520,7 +510,7 @@ function passCover(name){return new Promise(res=>{const c=document.createElement
 async function openGame(g){
  const me=g.to;document.querySelectorAll('.cover').forEach(x=>x.remove());
  if(g.mode==='local')await passCover(g.n[me]);
- if(!g.t[me]){g.t[me]=await teamPick(g,me);}
+ if(!g.t[me])g.t[me]=S.Teams.pack(genTeam(g.size)); // random team, first Pokémon leads (as in Showdown Random Battles)
  if(g.mode==='cpu'&&!g.t.p2)g.t.p2=S.Teams.pack(genTeam(g.size));
  battleShell(g,me);
  if(!g.t[other(me)]){drawArena();return handOff(g,me);}
@@ -545,7 +535,7 @@ async function handOff(g,me){g.to=other(me);
  const code=await encodeGame(g);const to=g.n[g.to];const over=!!(B.b&&B.b.ended);
  const msg=over?`Pokémon battle over: ${B.b.winner?B.b.winner+' won':'tie'}! Paste this to watch the last turn:\n${code}`:!B.b?`${g.n[me]} challenged you to a Pokémon Random Battle! Paste this into the battle app:\n${code}`:`Pokémon battle, turn ${B.b.turn}: your move, ${to}! Paste this into the battle app:\n${code}`;
  thread.push({dir:'out',code,msg,over,...summary(g,me,B.b)});saveThread();
- B.ctl.innerHTML=`<div class="q"><span>${over?'Battle over! Send the result':B.b?'Turn locked in. Send it to '+esc(to):'Team locked. Send the challenge to '+esc(to)}</span></div>${sendBlock(msg)}<button class="secondary" id="done">Back to chat</button>`;
+ B.ctl.innerHTML=`<div class="q"><span>${over?'Battle over! Send the result':B.b?'Turn locked in. Send it to '+esc(to):'Challenge ready. Send it to '+esc(to)}</span></div>${sendBlock(msg)}<button class="secondary" id="done">Back to chat</button>`;
  wireSend(B.ctl,msg);B.feed.scrollTop=B.feed.scrollHeight;B.ctl.querySelector('#done').onclick=()=>{B.s.remove();renderThread();};}
 function sendBlock(msg){return `<button class="primary" id="cp">Copy battle message</button><div class="codebox">${esc(msg)}</div><div class="how">Paste it into iMessage, WhatsApp, Discord or any chat. Your friend pastes it into the box at the bottom of this app's chat to take their turn.</div>`;}
 function wireSend(root,msg){root.querySelector('#cp').onclick=async()=>{const ok=await copy(msg);toast(ok?'Copied. Paste it into your chat':'Select the text and copy it');};}

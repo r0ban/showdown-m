@@ -5,7 +5,7 @@
   - `@pkmn/sim` is an automatic extraction of the `sim/` folder of smogon/pokemon-showdown, packaged for browsers.
   - `@pkmn/randoms` is Showdown's Random Battle team generator.
 - Versions are pinned. Both players must run the same version, or the replay check fails ("message doesn't match the simulator version").
-- The format is `gen9randombattle`, always 6v6. Each team is generated once and cannot be rerolled. The player can still choose the lead.
+- The format is `gen9randombattle`, always 6v6. Each team is generated once when the player first opens the game. There is no team preview: the first Pokémon leads, as in Showdown's Random Battles.
 
 ## Message protocol (one message ≈ one turn)
 ```json
